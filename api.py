@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from pydantic import BaseModel
 from pathlib import Path
 import pandas as pd
@@ -9,8 +9,9 @@ app = FastAPI()
 
 model_path = Path("/app/models/model.pkl")
 
-with open(model_path, "rb") as file:
-    model = pickle.load(file)
+def get_model():
+    with model_path.open("rb") as file:
+        return pickle.load(file)
 
 
 class Apartment(BaseModel):
@@ -27,7 +28,7 @@ class Apartment(BaseModel):
 
 
 @app.post("/predict")
-def predict(apartment: Apartment):
+def predict(apartment: Apartment, model=Depends(get_model)):
     data = pd.DataFrame([apartment.model_dump()])
     prediction = model.predict(data)
 
